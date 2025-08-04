@@ -1,0 +1,39 @@
+version: '3.8'
+
+services:
+  playwright-tests:
+    build: .
+    container_name: e2e-tests
+    volumes:
+      - ./test-results:/app/test-results
+      - ./playwright-report:/app/playwright-report
+    environment:
+      - CI=true
+      - BASE_URL=https://demo.playwright.dev
+      - HEADLESS=true
+    networks:
+      - test-network
+    command: npm test
+
+  playwright-ui:
+    build: .
+    container_name: e2e-tests-ui
+    ports:
+      - "9323:9323"
+    volumes:
+      - ./test-results:/app/test-results
+      - ./playwright-report:/app/playwright-report
+    environment:
+      - CI=false
+      - BASE_URL=https://demo.playwright.dev
+    networks:
+      - test-network
+    command: npx playwright test --ui --ui-host=0.0.0.0
+
+networks:
+  test-network:
+    driver: bridge
+
+volumes:
+  test-results:
+  playwright-report:
